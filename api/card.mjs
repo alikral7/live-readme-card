@@ -4,7 +4,7 @@
 const CDN = 'https://cdn.discordapp.com';
 const BG = '#1a1b1e';
 const TEXT = '#f2f3f5';
-const LABELS = { 0: 'Playing', 1: 'Streaming', 2: 'Listening to', 3: 'Watching', 5: 'Competing in' };
+const LABELS = { 0: 'Oynuyor', 1: 'Yayında', 2: 'Dinliyor', 3: 'İzliyor', 5: 'Yarışıyor' };
 const DOTS = {
   online: '<circle r="17" fill="#43a25a"/>',
   idle: `<circle r="17" fill="#ca9654"/><circle cx="-7" cy="-7" r="12" fill="${BG}"/>`,
@@ -82,7 +82,7 @@ const drawActivity = (activity, art) => {
   const played = 560 * Math.max(0, 1 - left / (end - start));
   const bar = start && end;
   return `<g clip-path="url(#art)"><rect x="44" y="208" width="132" height="132" fill="#ffffff14"/>${art && `<image href="${art}" x="44" y="208" width="132" height="132" preserveAspectRatio="xMidYMid slice"/>`}</g>
-${text(208, bar ? 114 : 132, `<p>${esc(media ? `${LABELS[type]} ${name}` : LABELS[type])}</p><p class="title">${esc(media ? details : name)}</p>${lines.map(l => `<p>${esc(l)}</p>`).join('')}`)}
+${text(208, bar ? 114 : 132, `<p>${esc(media ? `${name} ${LABELS[type].toLocaleLowerCase('tr')}` : LABELS[type])}</p><p class="title">${esc(media ? details : name)}</p>${lines.map(l => `<p>${esc(l)}</p>`).join('')}`)}
 ${bar ? `<rect x="206" y="330" width="560" height="6" rx="3" fill="#ffffff26"/><rect x="206" y="330" width="${played}" height="6" rx="3" fill="${TEXT}"><animate attributeName="width" to="560" dur="${left}ms" fill="freeze"/></rect>` : ''}`;
 };
 
@@ -110,7 +110,7 @@ async function card(id) {
   const mood = [status?.emoji && !status.emoji.id && status.emoji.name, status?.state].filter(Boolean).join(' ');
   const shownBadges = badgeImages.filter(Boolean).map(b => `<img src="${b}" alt=""/>`).join('');
 
-  return frame(activity ? 374 : 200, `${name} on Discord`, `${plate && `<image href="${plate}" x="-267" width="1067" height="200"/>`}
+  return frame(activity ? 374 : 200, `${name}, Discord profili`, `${plate && `<image href="${plate}" x="-267" width="1067" height="200"/>`}
 ${avatar && `<image href="${avatar}" x="44" y="34" width="132" height="132" clip-path="url(#avatar)"/>`}
 <g transform="translate(156 146)"><circle r="24" fill="${BG}"/>${DOTS[data.discord_status] ?? DOTS.offline}</g>
 ${text(0, 200, `<p class="name">${esc(name)}</p><p class="user"><span>${esc(user.username)}</span>${shownBadges && `<span class="badges">${shownBadges}</span>`}</p>
@@ -124,12 +124,12 @@ export default async function handler(req, res) {
   const id = process.env.DISCORD_ID?.trim();
   let svg;
   try {
-    svg = /^\d{17,20}$/.test(id) ? (last = await card(id)) : message('Set DISCORD_ID to your Discord user ID in Vercel, then redeploy.');
+    svg = /^\d{17,20}$/.test(id) ? (last = await card(id)) : message("Vercel'de DISCORD_ID'ye Discord ID'ni yaz, sonra Redeploy'a bas.");
   } catch (e) {
     console.error(`Card not refreshed: ${e.message}`);
     svg = e.status === 404
-      ? message('Join the Lanyard server on Discord, then reload this page.')
-      : last || message('Discord status is unavailable right now. Try again in a minute.');
+      ? message("Discord'da Lanyard sunucusuna katıl, sonra bu sayfayı yenile.")
+      : last || message('Discord durumu şu an alınamıyor. Bir dakika sonra tekrar dene.');
   }
   res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
   // GitHub's image proxy ignores no-store and then keeps an old card for minutes. It does follow a short max-age.
