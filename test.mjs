@@ -11,7 +11,7 @@ const song = {
 };
 const game = { type: 0, name: 'Chess', application_id: '42' };
 const present = (activities, user) => ({
-  data: { discord_user: { username: 'nova', global_name: 'Nova', avatar: 'a1', ...user }, discord_status: 'dnd', activities },
+  data: { discord_user: { username: 'ali', global_name: 'Ali', avatar: 'a1', ...user }, discord_status: 'dnd', activities },
 });
 
 // What each service answers: a value, a status code, or null when it is down.
@@ -39,7 +39,7 @@ const count = (svg, part) => svg.split(part).length - 1;
 test('shows the profile, the badges and the song', async () => {
   lanyard = present([{ type: 4, state: 'only tea', emoji: { name: '🍵' } }, song]);
   const svg = await render(await load());
-  for (const part of ['Nova', 'nova', '🍵 only tea', 'Listening to Spotify', 'Night Ferry', 'Mara, Juno', '<animate']) assert.ok(svg.includes(part), part);
+  for (const part of ['>Ali</p>', '<span>ali</span>', '🍵 only tea', 'Listening to Spotify', 'Night Ferry', 'Mara, Juno', '<animate']) assert.ok(svg.includes(part), part);
   assert.equal(count(svg, '<img src="data:image/png'), 2);
 });
 
@@ -74,12 +74,12 @@ test('keeps working while a service is down', async () => {
 
 test('says what is missing in the setup, and hides the card after leaving Lanyard', async () => {
   const handler = await load();
-  assert.ok((await render(handler)).includes('Nova'));
+  assert.ok((await render(handler)).includes('Ali'));
   lanyard = 404;
   const svg = await render(handler);
-  assert.ok(svg.includes('Join the Lanyard server') && !svg.includes('Nova'));
+  assert.ok(svg.includes('Join the Lanyard server') && !svg.includes('Ali'));
   const id = process.env.DISCORD_ID;
-  process.env.DISCORD_ID = 'nova';
+  process.env.DISCORD_ID = 'ali';
   assert.ok((await render(handler)).includes('Set DISCORD_ID'));
   process.env.DISCORD_ID = id;
 });
